@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Планировщик квартиры — Дизайн-студия</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F4F3EF;
+  --bg2: #ECEAE3;
+  --bg3: #E3E1D8;
+  --surface: #FAFAF7;
+  --border: rgba(60,58,50,0.13);
+  --border2: rgba(60,58,50,0.22);
+  --text: #1A1916;
+  --text2: #5A5850;
+  --text3: #9A9888;
+  --accent: #2D5BE3;
+  --accent-bg: #EEF2FD;
+  --accent-text: #1A3A9E;
+  --danger: #C0392B;
+  --danger-bg: #FDF0EE;
+  --success: #1A7A4A;
+  --success-bg: #EBF7F1;
+  --warn: #B8610A;
+  --warn-bg: #FDF3E7;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --font: 'Manrope', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body { font-family: var(--font); background: var(--bg); color: var(--text); font-size: 13px; line-height: 1.5; }
+
+/* APP SHELL */
+.app { display: flex; flex-direction: column; height: 100vh; }
+
+/* TOP NAV */
+.topnav {
+  display: flex; align-items: center; gap: 0;
+  border-bottom: 1px solid var(--border2);
+  background: var(--surface);
+  flex-shrink: 0;
+  height: 44px;
+  padding: 0 12px;
+}
+.brand {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; font-weight: 600; color: var(--text);
+  padding-right: 16px; margin-right: 4px;
+  border-right: 1px solid var(--border);
+}
+.brand-icon {
+  width: 26px; height: 26px; background: var(--text);
+  border-radius: 6px; display: flex; align-items: center; justify-content: center;
+}
+.brand-icon svg { width: 14px; height: 14px; fill: var(--surface); }
+.tab-bar { display: flex; align-items: stretch; gap: 0; height: 100%; }
+.tab {
+  display: flex; align-items: center; gap: 6px;
+  padding: 0 16px; cursor: pointer; font-size: 12px; font-weight: 500;
+  color: var(--text3); border-bottom: 2px solid transparent;
+  transition: color .15s, border-color .15s;
+  white-space: nowrap;
+}
+.tab:hover { color: var(--text2); }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab .step-badge {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--bg2); color: var(--text3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 600; font-family: var(--mono);
+}
+.tab.active .step-badge { background: var(--accent-bg); color: var(--accent-text); }
+.nav-right { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.nav-btn {
+  display: flex; align-items: center; gap: 5px; padding: 5px 10px;
+  border: 1px solid var(--border2); border-radius: var(--radius);
+  background: transparent; cursor: pointer; font-size: 11px;
+  color: var(--text2); font-family: var(--font); white-space: nowrap;
+}
+.nav-btn:hover { background: var(--bg2); }
+.nav-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.nav-btn.primary:hover { background: #1A3A9E; }
+
+/* MODULE LAYOUT */
+.module { display: none; flex: 1; overflow: hidden; }
+.module.active { display: flex; }
+
+/* SIDEBAR */
+.sidebar {
+  width: 220px; min-width: 220px; border-right: 1px solid var(--border);
+  background: var(--surface); overflow-y: auto; padding: 12px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.sec { display: flex; flex-direction: column; gap: 6px; }
+.sec-label {
+  font-size: 10px; font-weight: 600; color: var(--text3);
+  text-transform: uppercase; letter-spacing: .7px;
+}
+.btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.el-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; padding: 7px 4px; border: 1px solid var(--border);
+  border-radius: var(--radius); cursor: pointer; background: transparent;
+  font-size: 10px; color: var(--text2); text-align: center; line-height: 1.2;
+  font-family: var(--font); transition: background .1s;
+}
+.el-btn:hover { background: var(--bg2); }
+.el-btn.on { border-color: var(--accent); background: var(--accent-bg); color: var(--accent-text); }
+.el-btn svg { width: 18px; height: 18px; }
+.frow { display: flex; flex-direction: column; gap: 3px; }
+.frow label { font-size: 11px; color: var(--text2); }
+.frow input, .frow select {
+  padding: 5px 8px; border: 1px solid var(--border2);
+  border-radius: var(--radius); font-size: 12px;
+  background: var(--surface); color: var(--text);
+  width: 100%; font-family: var(--font);
+}
+.frow input:focus, .frow select:focus { outline: none; border-color: var(--accent); }
+.irow { display: flex; gap: 6px; }
+.irow .frow { flex: 1; }
+.action-btn {
+  width: 100%; padding: 6px 8px; border: 1px solid var(--border2);
+  border-radius: var(--radius); background: transparent; cursor: pointer;
+  font-size: 11px; color: var(--text); font-family: var(--font);
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+}
+.action-btn:hover { background: var(--bg2); }
+.action-btn.accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+.action-btn.accent:hover { background: #1A3A9E; }
+.action-btn.danger { border-color: var(--danger); color: var(--danger); }
+.action-btn.danger:hover { background: var(--danger-bg); }
+.divider { height: 1px; background: var(--border); }
+.hint { font-size: 10px; color: var(--text3); line-height: 1.5; }
+.prop-box { display: none; flex-direction: column; gap: 6px; padding-top: 10px; }
+.prop-box.visible { display: flex; }
+
+/* TOOLBAR */
+.toolbar {
+  display: flex; align-items: center; gap: 5px;
+  padding: 7px 10px; border-bottom: 1px solid var(--border);
+  background: var(--surface); flex-shrink: 0; flex-wrap: wrap;
+}
+.tb-sep { width: 1px; height: 20px; background: var(--border2); margin: 0 2px; }
+.tbtn {
+  display: flex; align-items: center; gap: 4px; padding: 4px 9px;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: transparent; cursor: pointer; font-size: 11px;
+  color: var(--text2); font-family: var(--font); white-space: nowrap;
+}
+.tbtn:hover { background: var(--bg2); }
+.tbtn.on { background: var(--accent-bg); border-color: var(--accent); color: var(--accent-text); }
+.tbtn svg { width: 13px; height: 13px; }
+
+/* CANVAS */
+.canvas-wrap { flex: 1; position: relative; overflow: hidden; background: #F0EFE9; }
+canvas { position: absolute; top: 0; left: 0; }
+
+/* STATUSBAR */
+.statusbar {
+  display: flex; align-items: center; gap: 16px;
+  padding: 5px 12px; border-top: 1px solid var(--border);
+  background: var(--surface); flex-shrink: 0; flex-wrap: wrap;
+}
+.st { font-size: 11px; color: var(--text3); display: flex; align-items: center; gap: 4px; }
+.st strong { color: var(--text2); font-weight: 600; font-family: var(--mono); }
+.st-hint { margin-left: auto; font-size: 10px; color: var(--text3); }
+
+/* LEGEND */
+.legend {
+  display: flex; align-items: center; gap: 10px;
+  padding: 5px 12px; border-top: 1px solid var(--border);
+  background: var(--surface); flex-wrap: wrap;
+}
+.leg { display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(--text3); }
+
+/* SCROLL */
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-track { background: transparent; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- TOP NAV -->
+  <nav class="topnav">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 16 16"><rect x="1" y="1" width="6" height="6"/><rect x="9" y="1" width="6" height="6"/><rect x="1" y="9" width="6" height="6"/><rect x="9" y="9" width="6" height="6" opacity=".4"/></svg>
+      </div>
+      PlanPro
+    </div>
+    <div class="tab-bar">
+      <div class="tab active" onclick="switchTab(0)" id="tab0"><span class="step-badge">1</span>Черновой план</div>
+      <div class="tab" onclick="switchTab(1)" id="tab1"><span class="step-badge">2</span>Зонирование</div>
+      <div class="tab" onclick="switchTab(2)" id="tab2"><span class="step-badge">3</span>Электрика</div>
+    </div>
+    <div class="nav-right">
+      <button class="nav-btn" onclick="exportAll()">
+        <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v8M5 7l3 3 3-3M2 11v2a1 1 0 001 1h10a1 1 0 001-1v-2"/></svg>
+        Экспорт SVG
+      </button>
+      <button class="nav-btn primary" onclick="exportSpec()">
+        <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h8M4 8h8M4 12h5"/></svg>
+        Спецификация ↗
+      </button>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════════════════════════════════
+       MODULE 1 — ARCHITECTURAL DRAFT PLAN
+  ═══════════════════════════════════════════════ -->
+  <div class="module active" id="mod0">
+    <div class="sidebar" id="sb0">
+      <div class="sec">
+        <div class="sec-label">Добавить стену</div>
+        <div class="frow">
+          <label>Тип стены</label>
+          <select id="wall-type">
+            <option value="exterior">Наружная (несущая)</option>
+            <option value="bearing">Несущая внутренняя</option>
+            <option value="partition">Перегородка</option>
+          </select>
+        </div>
+        <div class="irow">
+          <div class="frow"><label>Длина (м)</label><input type="number" id="wall-len" value="4.0" min="0.1" max="30" step="0.05"></div>
+          <div class="frow"><label>Направление</label>
+            <select id="wall-dir">
+              <option value="h">→ Горизонт.</option>
+              <option value="v">↓ Вертикаль</option>
+            </select>
+          </div>
+        </div>
+        <div class="irow">
+          <div class="frow"><label>X (м)</label><input type="number" id="wall-x" value="0" step="0.05"></div>
+          <div class="frow"><label>Y (м)</label><input type="number" id="wall-y" value="0" step="0.05"></div>
+        </div>
+        <button class="action-btn accent" onclick="addWall()">+ Добавить стену</button>
+        <p class="hint">Кликни на план — стена начнётся с точки клика. Ctrl+клик — цепочка от конца предыдущей.</p>
+      </div>
+      <div class="divider"></div>
+      <div class="sec">
+        <div class="sec-label">Проём в стене</div>
+        <div class="btn-grid">
+          <button class="el-btn on" id="ot-door1" onclick="selOpenType('door1')">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="2" width="8" height="14" rx="1"/><path d="M11 2c2.5 2 2.5 12 0 14"/></svg>Дверь 1-ств.
+          </button>
+          <button class="el-btn" id="ot-door2" onclick="selOpenType('door2')">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="14" height="14" rx="1"/><line x1="9" y1="2" x2="9" y2="16"/></svg>Дверь 2-ств.
+          </button>
+          <button class="el-btn" id="ot-sliding" onclick="selOpenType('sliding')">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="12" height="10" rx="1"/><line x1="9" y1="4" x2="9" y2="14"/><path d="M6 9h2M10 9h2"/></svg>Полотно
+          </button>
+          <button class="el-btn" id="ot-window" onclick="selOpenType('window')">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="6" width="14" height="6" rx="1"/><line x1="9" y1="6" x2="9" y2="12"/></svg>Окно
+          </button>
+          <button class="el-btn" id="ot-balcony" onclick="selOpenType('balcony')">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="14" height="10" rx="1"/><line x1="9" y1="4" x2="9" y2="14"/><rect x="2" y="12" width="14" height="2" rx="0"/></svg>Балконный блок
+          </button>
+        </div>
+        <div class="irow">
+          <div class="frow"><label>Ширина (м)</label><input type="number" id="open-w" value="0.9" min="0.3" max="3" step="0.05"></div>
+          <div class="frow"><label>Отступ (м)</label><input type="number" id="open-off" value="0.5" min="0" step="0.05"></div>
+        </div>
+        <p class="hint">Выбери стену (режим Выбор) → нажми «Добавить проём».</p>
+        <button class="action-btn" onclick="addOpening()">✂ Добавить проём</button>
+      </div>
+      <div class="divider"></div>
+      <div class="sec">
+        <div class="sec-label">Коммуникации</div>
+        <div class="btn-grid">
+          <button class="el-btn on" id="nt-sewer" onclick="selNodeType('sewer')">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="9" r="6"/><circle cx="9" cy="9" r="2"/></svg>Стояк канал.
+          </button>
+          <button class="el-btn" id="nt-water" onclick="selNodeType('water')">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="9" r="6"/><path d="M9 5v4l2 2"/></svg>ХВС/ГВС
+          </button>
+          <button class="el-btn" id="nt-vent" onclick="selNodeType('vent')">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="12" height="12" rx="2"/><path d="M9 3v12M3 9h12"/></svg>Вентканал
+          </button>
+          <button class="el-btn" id="nt-column" onclick="selNodeType('column')">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="10" height="10"/></svg>Колонна
+          </button>
+        </div>
+        <div class="irow">
+          <div class="frow"><label>X (м)</label><input type="number" id="nx" value="1" step="0.05"></div>
+          <div class="frow"><label>Y (м)</label><input type="number" id="ny" value="1" step="0.05"></div>
+        </div>
+        <button class="action-btn" onclick="addNode()">+ Добавить</button>
+      </div>
+      <div class="divider"></div>
+      <div class="prop-box" id="prop0">
+        <div class="sec-label">Свойства</div>
+        <div id="prop0-content"></div>
+        <button class="action-btn danger" onclick="deleteSelected0()">✕ Удалить элемент</button>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;flex:1;overflow:hidden">
+      <div class="toolbar">
+        <button class="tbtn on" id="m0-wall" onclick="setMode0('wall')">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="2" y1="7" x2="12" y2="7"/></svg>Стена
+        </button>
+        <button class="tbtn" id="m0-open" onclick="setMode0('open')">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="10" height="6" rx="1"/></svg>Проём
+        </button>
+        <button class="tbtn" id="m0-node" onclick="setMode0('node')">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4"/></svg>Коммуникации
+        </button>
+        <button class="tbtn" id="m0-sel" onclick="setMode0('sel')">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 2l8 5-4 1-2 4-2-10z"/></svg>Выбор
+        </button>
+        <button class="tbtn" id="m0-move" onclick="setMode0('move')">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 2v10M2 7h10"/></svg>Перемещение
+        </button>
+        <div class="tb-sep"></div>
+        <button class="tbtn on" id="btn-dim" onclick="toggleDim()">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="2" y1="11" x2="12" y2="11"/><line x1="2" y1="9" x2="2" y2="13"/><line x1="12" y1="9" x2="12" y2="13"/></svg>Размеры
+        </button>
+        <button class="tbtn on" id="btn-grid0" onclick="toggleGrid0()">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1"><line x1="5" y1="0" x2="5" y2="14"/><line x1="10" y1="0" x2="10" y2="14"/><line x1="0" y1="5" x2="14" y2="5"/><line x1="0" y1="10" x2="14" y2="10"/></svg>Сетка
+        </button>
+        <div class="tb-sep"></div>
+        <button class="tbtn" onclick="loadExample0()">📐 Пример 2-комнатной</button>
+        <button class="tbtn" onclick="clearAll0()">✕ Очистить</button>
+      </div>
+      <div class="canvas-wrap" id="cw0"><canvas id="c0"></canvas></div>
+      <div class="statusbar">
+        <div class="st">Стен: <strong id="s0-walls">0</strong></div>
+        <div class="st">Проёмов: <strong id="s0-opens">0</strong></div>
+        <div class="st">Коммуникаций: <strong id="s0-nodes">0</strong></div>
+        <div class="st">Периметр: <strong id="s0-perim">0</strong> м</div>
+        <div class="st">Масштаб: <strong>1:50</strong></div>
+        <span class="st-hint" id="hint0">Выберите инструмент и начните рисовать план</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       MODULE 2 — ZONING
+  ═══════════════════════════════════════════════ -->
+  <div class="module" id="mod1">
+    <div class="sidebar">
+      <div class="sec">
+        <div class="sec-label">Тип помещения</div>
+        <div id="room-type-list" style="display:flex;flex-direction:column;gap:4px;"></div>
+      </div>
+      <div class="divider"></div>
+      <div class="sec" id="zone-add-form">
+        <div class="sec-label">Размеры (м)</div>
+        <div class="irow">
+          <div class="frow"><label>Ширина</label><input type="number" id="z-w" value="3.5" min="0.5" max="20" step="0.1"></div>
+          <div class="frow"><label>Длина</label><input type="number" id="z-h" value="4.0" min="0.5" max="20" step="0.1"></div>
+        </div>
+        <div class="frow"><label>Название</label><input type="text" id="z-name" placeholder="напр. Мастер-спальня"></div>
+        <button class="action-btn accent" onclick="addZone()">+ Добавить на план</button>
+        <p class="hint">После добавления переключитесь в «Перемещение» и расставьте комнаты по плану.</p>
+      </div>
+      <div class="divider"></div>
+      <div class="prop-box" id="prop1">
+        <div class="sec-label">Свойства комнаты</div>
+        <div class="frow"><label>Название</label><input type="text" id="p1-name" oninput="updateProp1()"></div>
+        <div class="irow">
+          <div class="frow"><label>Ширина (м)</label><input type="number" id="p1-w" min="0.5" max="20" step="0.1" oninput="updateProp1()"></div>
+          <div class="frow"><label>Длина (м)</label><input type="number" id="p1-h" min="0.5" max="20" step="0.1" oninput="updateProp1()"></div>
+        </div>
+        <button class="action-btn danger" onclick="deleteZone()">✕ Удалить комнату</button>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;flex:1;overflow:hidden">
+      <div class="toolbar">
+        <button class="tbtn on" id="m1-add" onclick="setMode1('add')">+ Добавить</button>
+        <button class="tbtn" id="m1-sel" onclick="setMode1('sel')">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 2l8 5-4 1-2 4-2-10z"/></svg>Выбор
+        </button>
+        <button class="tbtn" id="m1-move" onclick="setMode1('move')">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 2v10M2 7h10"/></svg>Перемещение
+        </button>
+        <div class="tb-sep"></div>
+        <button class="tbtn" onclick="autoLayout()">⬛ Авторасстановка</button>
+        <button class="tbtn" onclick="clearAll1()">✕ Очистить</button>
+      </div>
+      <div class="canvas-wrap" id="cw1"><canvas id="c1"></canvas></div>
+      <div class="statusbar">
+        <div class="st">Комнат: <strong id="s1-rooms">0</strong></div>
+        <div class="st">Общая площадь: <strong id="s1-total">0</strong> м²</div>
+        <div class="st">Жилая: <strong id="s1-living">0</strong> м²</div>
+        <div class="st">Санузлы: <strong id="s1-wet">0</strong> м²</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       MODULE 3 — ELECTRICAL
+  ═══════════════════════════════════════════════ -->
+  <div class="module" id="mod2">
+    <div class="sidebar">
+      <div class="sec">
+        <div class="sec-label">Силовая</div>
+        <div class="btn-grid">
+          <button class="el-btn on" id="eb-socket" onclick="selElType('socket')">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="9" r="6"/><circle cx="7" cy="8" r="1" fill="currentColor" stroke="none"/><circle cx="11" cy="8" r="1" fill="currentColor" stroke="none"/></svg>Розетка
+          </button>
+          <button class="el-btn" id="eb-socket2" onclick="selElType('socket2')">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="9" r="6"/><text x="9" y="13" text-anchor="middle" font-size="7" fill="currentColor" stroke="none">2×</text></svg>Двойная
+          </button>
+          <button class="el-btn" id="eb-switch" onclick="selElType('switch')">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="9" r="6"/><line x1="9" y1="5" x2="9" y2="10"/><line x1="7" y1="12" x2="11" y2="12"/></svg>Выключатель
+          </button>
+          <button class="el-btn" id="eb-switch2" onclick="selElType('switch2')">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="9" r="6"/><line x1="7" y1="5" x2="7" y2="10"/><line x1="11" y1="5" x2="11" y2="10"/></svg>2-клав.
+          </button>
+          <button class="el-btn" id="eb-floor" onclick="selElType('floor')">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="12" height="12" rx="2"/><path d="M6 7h6M6 11h6"/></svg>Тёплый пол
+          </button>
+          <button class="el-btn" id="eb-panel" onclick="selElType('panel')">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="12" height="12" rx="1"/><line x1="6" y1="7" x2="12" y2="7"/><line x1="6" y1="11" x2="10" y2="11"/></svg>Щиток
+          </button>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="sec">
+        <div class="sec-label">Освещение</div>
+        <div class="btn-grid">
+          <button class="el-btn" id="eb-ceiling" onclick="selElType('ceiling')">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="9" r="5"/><line x1="9" y1="2" x2="9" y2="4"/><line x1="9" y1="14" x2="9" y2="16"/><line x1="2" y1="9" x2="4" y2="9"/><line x1="14" y1="9" x2="16" y2="9"/></svg>Люстра
+          </button>
+          <button class="el-btn" id="eb-spot" onclick="selElType('spot')">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="9" r="3"/><circle cx="9" cy="9" r="6" stroke-dasharray="2 2"/></svg>Спот
+          </button>
+          <button class="el-btn" id="eb-bra" onclick="selElType('bra')">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 9h6a4 4 0 010 8H4"/><circle cx="4" cy="13" r="2"/></svg>Бра
+          </button>
+          <button class="el-btn" id="eb-strip" onclick="selElType('strip')">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="7" width="14" height="4" rx="2"/><line x1="5" y1="9" x2="5" y2="9" stroke-width="2.5"/><line x1="9" y1="9" x2="9" y2="9" stroke-width="2.5"/><line x1="13" y1="9" x2="13" y2="9" stroke-width="2.5"/></svg>Лента
+          </button>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="sec">
+        <div class="sec-label">Слаботочка</div>
+        <div class="btn-grid">
+          <button class="el-btn" id="eb-tv" onclick="selElType('tv')">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="14" height="9" rx="1"/><line x1="6" y1="15" x2="12" y2="15"/></svg>TV
+          </button>
+          <button class="el-btn" id="eb-net" onclick="selElType('net')">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 9a9 9 0 0014 0M5 5a7 7 0 008 0M9 3v12"/></svg>Интернет
+          </button>
+          <button class="el-btn" id="eb-sensor" onclick="selElType('sensor')">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="9" r="2"/><path d="M5 5a6 6 0 018 0M3 3a10 10 0 0112 0"/></svg>Датчик
+          </button>
+          <button class="el-btn" id="eb-thermo" onclick="selElType('thermo')">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="3" width="8" height="12" rx="4"/><line x1="9" y1="8" x2="9" y2="12"/></svg>Термостат
+          </button>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="prop-box" id="prop2">
+        <div class="sec-label">Свойства</div>
+        <div class="frow"><label>Группа автомата</label><input type="text" id="p2-group" oninput="updateProp2()"></div>
+        <div class="frow"><label>Мощность (Вт)</label><input type="number" id="p2-watts" oninput="updateProp2()"></div>
+        <div class="frow"><label>Заметка</label><input type="text" id="p2-note" oninput="updateProp2()"></div>
+        <button class="action-btn danger" onclick="deleteEl2()">✕ Удалить</button>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;flex:1;overflow:hidden">
+      <div class="toolbar">
+        <button class="tbtn on" id="m2-place" onclick="setMode2('place')">+ Разместить</button>
+        <button class="tbtn" id="m2-move" onclick="setMode2('move')">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 2v10M2 7h10"/></svg>Перемещение
+        </button>
+        <button class="tbtn" id="m2-wire" onclick="setMode2('wire')">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12 L12 2"/></svg>Трасса
+        </button>
+        <button class="tbtn" id="m2-del" onclick="setMode2('del')">✕ Удалить</button>
+        <div class="tb-sep"></div>
+        <button class="tbtn on" id="l2-power" onclick="toggleLayer2('power')">⚡ Силовая</button>
+        <button class="tbtn on" id="l2-light" onclick="toggleLayer2('light')">💡 Свет</button>
+        <button class="tbtn on" id="l2-weak" onclick="toggleLayer2('weak')">📶 Слаботочка</button>
+        <div class="tb-sep"></div>
+        <button class="tbtn" onclick="clearAll2()">✕ Очистить</button>
+      </div>
+      <div class="canvas-wrap" id="cw2"><canvas id="c2"></canvas></div>
+      <div class="legend">
+        <div class="leg"><svg width="20" height="4"><line x1="0" y1="2" x2="20" y2="2" stroke="#C0392B" stroke-width="2"/></svg>Силовая 220В</div>
+        <div class="leg"><svg width="20" height="4"><line x1="0" y1="2" x2="20" y2="2" stroke="#D4860A" stroke-width="1.5" stroke-dasharray="5,2"/></svg>Освещение</div>
+        <div class="leg"><svg width="20" height="4"><line x1="0" y1="2" x2="20" y2="2" stroke="#2D5BE3" stroke-width="1.5" stroke-dasharray="2,2"/></svg>Слаботочка</div>
+        <div class="leg"><svg width="20" height="4"><line x1="0" y1="2" x2="20" y2="2" stroke="#1A7A4A" stroke-width="2" stroke-dasharray="6,2"/></svg>Тёплый пол</div>
+      </div>
+      <div class="statusbar">
+        <div class="st">Розеток: <strong id="s2-sockets">0</strong></div>
+        <div class="st">Световых: <strong id="s2-lights">0</strong></div>
+        <div class="st">Нагрузка: <strong id="s2-watts">0</strong> Вт</div>
+        <div class="st">Групп: <strong id="s2-groups">0</strong></div>
+        <div class="st">Кабель: <strong id="s2-cable">0</strong> м</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════
+// TABS
+// ════════════════════════════════════════════════════════
+function switchTab(i) {
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('active',i===j));
+  document.querySelectorAll('.module').forEach((m,j)=>m.classList.toggle('active',i===j));
+  [resize0,resize1,resize2][i]();
+}
+
+// ════════════════════════════════════════════════════════
+// MODULE 0 — DRAFT PLAN
+// ════════════════════════════════════════════════════════
+const SC=50, SNAP=0.1;
+let walls=[], openings0=[], nodes0=[];
+let sel0=null, mode0='wall', dim0=true, grid0=true;
+let openType0='door1', nodeType0='sewer';
+let chainLast0=null, drag0=null, d0ox=0, d0oy=0;
+const c0=document.getElementById('c0'), x0=c0.getContext('2d');
+const WSTYLE={exterior:{lw:6,color:'#1A1916'},bearing:{lw:4,color:'#3C3A32'},partition:{lw:2,color:'#888780'}};
+const NSTYLE={
+  sewer: {r:8,fill:'#FDF0EE',stroke:'#C0392B',sym:'К',sq:false,label:'Стояк кан.'},
+  water: {r:8,fill:'#EEF2FD',stroke:'#2D5BE3',sym:'В',sq:false,label:'Стояк вода'},
+  vent:  {r:8,fill:'#EBF7F1',stroke:'#1A7A4A',sym:'Вт',sq:false,label:'Вентканал'},
+  column:{r:9,fill:'#F4F3EF',stroke:'#5A5850',sym:'П',sq:true, label:'Колонна'},
+};
+
+function snap(v){return Math.round(v/SNAP)*SNAP;}
+function toPx(m){return m*SC;}
+function toM(p){return p/SC;}
+function mxy0(e){const r=c0.getBoundingClientRect();return{x:snap(toM(e.clientX-r.left)),y:snap(toM(e.clientY-r.top))};}
+function wlen(w){return Math.hypot(w.x2-w.x1,w.y2-w.y1);}
+
+function resize0(){const r=document.getElementById('cw0').getBoundingClientRect();c0.width=r.width||500;c0.height=r.height||500;draw0();}
+function setMode0(m){
+  mode0=m;['wall','open','node','sel','move'].forEach(k=>{const b=document.getElementById('m0-'+k);if(b)b.classList.toggle('on',k===m);});
+  chainLast0=null;c0.style.cursor=m==='move'?'grab':m==='sel'?'pointer':'crosshair';
+  document.getElementById('hint0').textContent={wall:'Кликни на план — поставь начало стены',open:'Выбери стену → добавь проём',node:'Кликни на план — поставь коммуникацию',sel:'Кликни элемент',move:'Тяни элемент'}[m]||'';
+}
+function toggleDim(){dim0=!dim0;document.getElementById('btn-dim').classList.toggle('on',dim0);draw0();}
+function toggleGrid0(){grid0=!grid0;document.getElementById('btn-grid0').classList.toggle('on',grid0);draw0();}
+function selOpenType(t){openType0=t;['door1','door2','sliding','window','balcony'].forEach(k=>{const b=document.getElementById('ot-'+k);if(b)b.classList.toggle('on',k===t);});const defs={door1:0.9,door2:1.4,sliding:0.9,window:1.2,balcony:0.9};document.getElementById('open-w').value=defs[t]||0.9;}
+function selNodeType(t){nodeType0=t;['sewer','water','vent','column'].forEach(k=>{const b=document.getElementById('nt-'+k);if(b)b.classList.toggle('on',k===t);});}
+
+function addWall(){
+  const len=parseFloat(document.getElementById('wall-len').value)||3;
+  const dir=document.getElementById('wall-dir').value;
+  const wx=parseFloat(document.getElementById('wall-x').value)||0;
+  const wy=parseFloat(document.getElementById('wall-y').value)||0;
+  const type=document.getElementById('wall-type').value;
+  const x2=dir==='h'?wx+len:wx, y2=dir==='v'?wy+len:wy;
+  walls.push({id:Date.now(),x1:snap(wx),y1:snap(wy),x2:snap(x2),y2:snap(y2),type});
+  updateStats0();draw0();
+}
+function addOpening(){
+  if(!sel0||sel0._k!=='wall')return;
+  const w=parseFloat(document.getElementById('open-w').value)||0.9;
+  const off=parseFloat(document.getElementById('open-off').value)||0.5;
+  openings0.push({id:Date.now(),wid:sel0.id,type:openType0,w,off});
+  updateStats0();draw0();
+}
+function addNode(){
+  const x=parseFloat(document.getElementById('nx').value)||1;
+  const y=parseFloat(document.getElementById('ny').value)||1;
+  nodes0.push({id:Date.now(),type:nodeType0,x:snap(x),y:snap(y)});
+  updateStats0();draw0();
+}
+
+function hitTest0(x,y){
+  for(let i=nodes0.length-1;i>=0;i--){const n=nodes0[i];if(Math.hypot(x-n.x,y-n.y)<0.3){n._k='node';return n;}}
+  for(let i=walls.length-1;i>=0;i--){const w=walls[i];if(distSeg(x,y,w.x1,w.y1,w.x2,w.y2)<0.15){w._k='wall';return w;}}
+  return null;
+}
+function distSeg(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy;if(!l2)return Math.hypot(px-ax,py-ay);const t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/l2));return Math.hypot(px-(ax+t*dx),py-(ay+t*dy));}
+
+c0.addEventListener('mousedown',e=>{
+  if(mode0!=='move')return;
+  const p=mxy0(e);const h=hitTest0(p.x,p.y);
+  if(h){drag0=h;d0ox=p.x-(h.x1??h.x);d0oy=p.y-(h.y1??h.y);c0.style.cursor='grabbing';}
+});
+c0.addEventListener('mousemove',e=>{
+  if(!drag0)return;
+  const p=mxy0(e);
+  if(drag0._k==='wall'){const dx=drag0.x2-drag0.x1,dy=drag0.y2-drag0.y1;drag0.x1=snap(p.x-d0ox);drag0.y1=snap(p.y-d0oy);drag0.x2=snap(drag0.x1+dx);drag0.y2=snap(drag0.y1+dy);}
+  else if(drag0._k==='node'){drag0.x=snap(p.x-d0ox);drag0.y=snap(p.y-d0oy);}
+  draw0();
+});
+c0.addEventListener('mouseup',()=>{drag0=null;c0.style.cursor=mode0==='move'?'grab':'crosshair';});
+c0.addEventListener('click',e=>{
+  const p=mxy0(e);
+  if(mode0==='wall'){
+    const type=document.getElementById('wall-type').value;
+    const len=parseFloat(document.getElementById('wall-len').value)||3;
+    const dir=document.getElementById('wall-dir').value;
+    const sx=chainLast0&&e.ctrlKey?chainLast0.x:p.x, sy=chainLast0&&e.ctrlKey?chainLast0.y:p.y;
+    const x2=dir==='h'?sx+len:sx, y2=dir==='v'?sy+len:sy;
+    walls.push({id:Date.now(),x1:snap(sx),y1:snap(sy),x2:snap(x2),y2:snap(y2),type});
+    chainLast0={x:snap(x2),y:snap(y2)};
+    document.getElementById('wall-x').value=snap(x2).toFixed(2);
+    document.getElementById('wall-y').value=snap(y2).toFixed(2);
+    updateStats0();draw0();return;
+  }
+  if(mode0==='node'){
+    nodes0.push({id:Date.now(),type:nodeType0,x:p.x,y:p.y});
+    document.getElementById('nx').value=p.x.toFixed(2);
+    document.getElementById('ny').value=p.y.toFixed(2);
+    updateStats0();draw0();return;
+  }
+  if(mode0==='sel'){
+    const h=hitTest0(p.x,p.y);sel0=h;
+    if(h){showProp0(h);}else{document.getElementById('prop0').classList.remove('visible');}
+    draw0();
+  }
+});
+
+function showProp0(el){
+  const box=document.getElementById('prop0');box.classList.add('visible');
+  let html='';
+  if(el._k==='wall'){html=`<div class="frow"><label>Тип</label><select id="pp0-wt" onchange="upProp0()"><option value="exterior"${el.type==='exterior'?' selected':''}>Наружная</option><option value="bearing"${el.type==='bearing'?' selected':''}>Несущая</option><option value="partition"${el.type==='partition'?' selected':''}>Перегородка</option></select></div><div class="frow"><label>Длина</label><span style="font-size:13px;font-weight:600;font-family:var(--mono)">${wlen(el).toFixed(2)} м</span></div>`;}
+  else if(el._k==='node'){html=`<div class="frow"><label>Тип</label><span style="font-size:12px">${NSTYLE[el.type]?.label||el.type}</span></div><div class="irow"><div class="frow"><label>X</label><input type="number" id="pp0-x" value="${el.x}" step="0.05" oninput="upProp0()"></div><div class="frow"><label>Y</label><input type="number" id="pp0-y" value="${el.y}" step="0.05" oninput="upProp0()"></div></div>`;}
+  document.getElementById('prop0-content').innerHTML=html;
+}
+function upProp0(){
+  if(!sel0)return;
+  if(sel0._k==='wall'){const v=document.getElementById('pp0-wt')?.value;if(v)sel0.type=v;}
+  else if(sel0._k==='node'){const nx=parseFloat(document.getElementById('pp0-x')?.value);const ny=parseFloat(document.getElementById('pp0-y')?.value);if(!isNaN(nx))sel0.x=snap(nx);if(!isNaN(ny))sel0.y=snap(ny);}
+  draw0();
+}
+function deleteSelected0(){
+  if(!sel0)return;
+  if(sel0._k==='wall'){walls=walls.filter(w=>w!==sel0);openings0=openings0.filter(o=>o.wid!==sel0.id);}
+  else if(sel0._k==='node')nodes0=nodes0.filter(n=>n!==sel0);
+  sel0=null;document.getElementById('prop0').classList.remove('visible');updateStats0();draw0();
+}
+function clearAll0(){walls=[];openings0=[];nodes0=[];sel0=null;chainLast0=null;document.getElementById('prop0').classList.remove('visible');updateStats0();draw0();}
+function updateStats0(){
+  document.getElementById('s0-walls').textContent=walls.length;
+  document.getElementById('s0-opens').textContent=openings0.length;
+  document.getElementById('s0-nodes').textContent=nodes0.length;
+  document.getElementById('s0-perim').textContent=walls.reduce((s,w)=>s+wlen(w),0).toFixed(1);
+}
+
+function draw0(){
+  const W=c0.width,H=c0.height;
+  x0.clearRect(0,0,W,H);
+  x0.fillStyle='#F0EFE9';x0.fillRect(0,0,W,H);
+  if(grid0)drawGrid0(W,H);
+  walls.forEach(w=>drawWall0(w));
+  openings0.forEach(o=>drawOpening0(o));
+  nodes0.forEach(n=>drawNode0(n));
+  if(dim0)walls.forEach(w=>drawDim0(w));
+}
+function drawGrid0(W,H){
+  x0.strokeStyle='rgba(90,88,80,0.08)';x0.lineWidth=0.5;
+  for(let px=0;px<W;px+=SC*0.5){x0.beginPath();x0.moveTo(px,0);x0.lineTo(px,H);x0.stroke();}
+  for(let py=0;py<H;py+=SC*0.5){x0.beginPath();x0.moveTo(0,py);x0.lineTo(W,py);x0.stroke();}
+  x0.strokeStyle='rgba(90,88,80,0.18)';
+  for(let px=0;px<W;px+=SC){x0.beginPath();x0.moveTo(px,0);x0.lineTo(px,H);x0.stroke();}
+  for(let py=0;py<H;py+=SC){x0.beginPath();x0.moveTo(0,py);x0.lineTo(W,py);x0.stroke();}
+}
+function drawWall0(w){
+  const st=WSTYLE[w.type]||WSTYLE.partition;
+  const isSel=w===sel0;
+  const x1=toPx(w.x1),y1=toPx(w.y1),x2=toPx(w.x2),y2=toPx(w.y2);
+  if(isSel){x0.strokeStyle='#2D5BE3';x0.lineWidth=st.lw+5;x0.beginPath();x0.moveTo(x1,y1);x0.lineTo(x2,y2);x0.stroke();}
+  x0.strokeStyle=st.color;x0.lineWidth=st.lw;x0.lineCap='square';
+  x0.beginPath();x0.moveTo(x1,y1);x0.lineTo(x2,y2);x0.stroke();x0.lineCap='butt';
+}
+function drawOpening0(o){
+  const wall=walls.find(w=>w.id===o.wid);if(!wall)return;
+  const dx=wall.x2-wall.x1,dy=wall.y2-wall.y1,len=wlen(wall);
+  const ux=dx/len,uy=dy/len,nx=-uy,ny=ux;
+  const ox=wall.x1+ux*o.off,oy=wall.y1+uy*o.off;
+  const ex=ox+ux*o.w,ey=oy+uy*o.w;
+  const st=WSTYLE[wall.type]||WSTYLE.partition;
+  x0.strokeStyle='#F0EFE9';x0.lineWidth=st.lw+2;
+  x0.beginPath();x0.moveTo(toPx(ox),toPx(oy));x0.lineTo(toPx(ex),toPx(ey));x0.stroke();
+  const isWin=o.type==='window'||o.type==='balcony';
+  if(isWin){
+    x0.strokeStyle='#2D5BE3';x0.lineWidth=1.5;
+    x0.beginPath();x0.moveTo(toPx(ox),toPx(oy));x0.lineTo(toPx(ex),toPx(ey));x0.stroke();
+    const mx=(ox+ex)/2,my=(oy+ey)/2;
+    x0.beginPath();x0.moveTo(toPx(mx-nx*0.1),toPx(my-ny*0.1));x0.lineTo(toPx(mx+nx*0.1),toPx(my+ny*0.1));x0.stroke();
+  } else {
+    x0.strokeStyle='#5A5850';x0.lineWidth=1;x0.setLineDash([]);
+    const sw=o.w;
+    const hx=ox+nx*sw,hy=oy+ny*sw;
+    x0.beginPath();x0.moveTo(toPx(ox),toPx(oy));x0.lineTo(toPx(hx),toPx(hy));x0.stroke();
+    const ang=Math.atan2(ny,nx);
+    x0.beginPath();x0.arc(toPx(ox),toPx(oy),toPx(sw),ang,ang+Math.PI/2*(o.type==='door2'?0.5:1));x0.stroke();
+    if(o.type==='door2'){
+      const hx2=ex-nx*sw,hy2=ey-ny*sw;
+      x0.beginPath();x0.moveTo(toPx(ex),toPx(ey));x0.lineTo(toPx(hx2),toPx(hy2));x0.stroke();
+      x0.beginPath();x0.arc(toPx(ex),toPx(ey),toPx(sw),ang+Math.PI,ang+Math.PI/2);x0.stroke();
+    }
+  }
+}
+function drawNode0(n){
+  const st=NSTYLE[n.type]||NSTYLE.sewer;
+  const px=toPx(n.x),py=toPx(n.y),r=st.r;
+  const isSel=n===sel0;
+  if(isSel){x0.strokeStyle='#2D5BE3';x0.lineWidth=2;x0.beginPath();x0.arc(px,py,r+3,0,Math.PI*2);x0.stroke();}
+  x0.fillStyle=st.fill;x0.strokeStyle=st.stroke;x0.lineWidth=1.5;
+  x0.beginPath();if(st.sq)x0.rect(px-r,py-r,r*2,r*2);else x0.arc(px,py,r,0,Math.PI*2);
+  x0.fill();x0.stroke();
+  x0.fillStyle=st.stroke;x0.font=`600 ${st.sym.length>1?7:9}px var(--mono,'JetBrains Mono',monospace)`;
+  x0.textAlign='center';x0.textBaseline='middle';x0.fillText(st.sym,px,py);
+  x0.fillStyle='rgba(90,88,80,0.65)';x0.font='8px var(--font,Manrope,sans-serif)';
+  x0.fillText(st.label,px,py+r+9);
+}
+function drawDim0(w){
+  const len=wlen(w);if(len<0.15)return;
+  const isH=Math.abs(w.x2-w.x1)>Math.abs(w.y2-w.y1);
+  const off=isH?-20:22;
+  const x1=toPx(w.x1),y1=toPx(w.y1),x2=toPx(w.x2),y2=toPx(w.y2);
+  const dx=x2-x1,dy=y2-y1,ln=Math.hypot(dx,dy);
+  const ux=dx/ln,uy=dy/ln,nox=-uy*off,noy=ux*off;
+  x0.strokeStyle='rgba(90,88,80,0.35)';x0.lineWidth=0.7;x0.setLineDash([3,2]);
+  x0.beginPath();x0.moveTo(x1+nox,y1+noy);x0.lineTo(x2+nox,y2+noy);x0.stroke();x0.setLineDash([]);
+  x0.beginPath();x0.moveTo(x1,y1);x0.lineTo(x1+nox,y1+noy);x0.stroke();
+  x0.beginPath();x0.moveTo(x2,y2);x0.lineTo(x2+nox,y2+noy);x0.stroke();
+  const ar=4;
+  [[x1+nox,y1+noy,ux,uy],[x2+nox,y2+noy,-ux,-uy]].forEach(([px,py,ax,ay])=>{
+    x0.beginPath();x0.moveTo(px,py);x0.lineTo(px-ax*ar+ay*2,py-ay*ar-ax*2);x0.lineTo(px-ax*ar-ay*2,py-ay*ar+ax*2);x0.closePath();x0.fillStyle='rgba(90,88,80,0.5)';x0.fill();
+  });
+  const mx=(x1+x2)/2+nox,my=(y1+y2)/2+noy;
+  x0.fillStyle='#5A5850';x0.font='600 9px var(--mono,monospace)';
+  x0.textAlign='center';x0.textBaseline='middle';
+  x0.fillText(len.toFixed(2)+' м',mx+(isH?0:0),my+(isH?-3:0));
+}
+function loadExample0(){
+  clearAll0();
+  walls=[
+    {id:1,x1:.2,y1:.2,x2:8.2,y2:.2,type:'exterior'},
+    {id:2,x1:8.2,y1:.2,x2:8.2,y2:6.2,type:'exterior'},
+    {id:3,x1:8.2,y1:6.2,x2:.2,y2:6.2,type:'exterior'},
+    {id:4,x1:.2,y1:6.2,x2:.2,y2:.2,type:'exterior'},
+    {id:5,x1:3.7,y1:.2,x2:3.7,y2:3.7,type:'bearing'},
+    {id:6,x1:.2,y1:3.7,x2:3.7,y2:3.7,type:'bearing'},
+    {id:7,x1:3.7,y1:3.7,x2:6.2,y2:3.7,type:'partition'},
+    {id:8,x1:6.2,y1:.2,x2:6.2,y2:3.7,type:'partition'},
+  ];
+  openings0=[
+    {id:101,wid:1,type:'window',w:1.4,off:1.0},
+    {id:102,wid:1,type:'window',w:1.4,off:5.5},
+    {id:103,wid:2,type:'balcony',w:.9,off:2.5},
+    {id:104,wid:4,type:'door1',w:.9,off:2.0},
+    {id:105,wid:5,type:'door1',w:.9,off:1.5},
+    {id:106,wid:6,type:'door1',w:.8,off:1.2},
+    {id:107,wid:7,type:'door1',w:.8,off:.5},
+  ];
+  nodes0=[
+    {id:201,type:'sewer',x:1.2,y:5.5},
+    {id:202,type:'water',x:1.5,y:5.5},
+    {id:203,type:'vent',x:7.5,y:5.5},
+    {id:204,type:'vent',x:7.5,y:1.0},
+  ];
+  updateStats0();draw0();
+}
+
+// ════════════════════════════════════════════════════════
+// MODULE 1 — ZONING
+// ════════════════════════════════════════════════════════
+const ROOM_TYPES=[
+  {id:'living', label:'Гостиная',  color:'#2D5BE3',fill:'#EEF2FD',w:4.5,h:5.5,living:true},
+  {id:'bedroom',label:'Спальня',   color:'#7B68D4',fill:'#F0EEF9',w:3.5,h:4.0,living:true},
+  {id:'kitchen',label:'Кухня',     color:'#1A7A4A',fill:'#EBF7F1',w:3.0,h:3.5,living:true},
+  {id:'bath',   label:'Санузел',   color:'#C0392B',fill:'#FDF0EE',w:1.6,h:2.2,wet:true},
+  {id:'hall',   label:'Коридор',   color:'#888780',fill:'#F4F3EF',w:1.4,h:3.5},
+  {id:'kids',   label:'Детская',   color:'#B8610A',fill:'#FDF3E7',w:3.0,h:3.5,living:true},
+  {id:'office', label:'Кабинет',   color:'#9A3070',fill:'#F9EEF5',w:2.8,h:3.0,living:true},
+];
+let zones=[], selZ=null, mode1='add', activeRT=ROOM_TYPES[0];
+let dragZ=null, dZox=0, dZoy=0;
+const c1=document.getElementById('c1'), x1c=c1.getContext('2d');
+
+function buildRoomTypeList(){
+  const el=document.getElementById('room-type-list');el.innerHTML='';
+  ROOM_TYPES.forEach(t=>{
+    const btn=document.createElement('button');
+    btn.className='el-btn'+(t===activeRT?' on':'');
+    btn.style.width='100%';btn.style.flexDirection='row';btn.style.justifyContent='flex-start';btn.style.gap='8px';
+    btn.innerHTML=`<span style="width:10px;height:10px;border-radius:2px;background:${t.color};flex-shrink:0"></span>${t.label}`;
+    btn.onclick=()=>{activeRT=t;document.querySelectorAll('#room-type-list .el-btn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');document.getElementById('z-w').value=t.w;document.getElementById('z-h').value=t.h;};
+    el.appendChild(btn);
+  });
+}
+function resize1(){const r=document.getElementById('cw1').getBoundingClientRect();c1.width=r.width||500;c1.height=r.height||500;draw1();}
+function setMode1(m){mode1=m;['add','sel','move'].forEach(k=>{const b=document.getElementById('m1-'+k);if(b)b.classList.toggle('on',k===m);});c1.style.cursor=m==='move'?'grab':'default';}
+function addZone(){
+  const w=parseFloat(document.getElementById('z-w').value)||3;
+  const h=parseFloat(document.getElementById('z-h').value)||4;
+  const name=document.getElementById('z-name').value||activeRT.label;
+  let maxX=0;zones.forEach(r=>{if(r.x+r.w>maxX)maxX=r.x+r.w;});
+  zones.push({id:Date.now(),type:activeRT.id,name,w:Math.round(w*10)/10,h:Math.round(h*10)/10,x:maxX>0?maxX+0.3:0.5,y:0.5,color:activeRT.color,fill:activeRT.fill,living:activeRT.living,wet:activeRT.wet});
+  document.getElementById('z-name').value='';updateStats1();draw1();
+}
+function autoLayout(){
+  if(!zones.length)return;
+  const cols=Math.ceil(Math.sqrt(zones.length));let cx=0.5,cy=0.5,rowH=0;
+  zones.forEach((r,i)=>{r.x=cx;r.y=cy;cx+=r.w+0.3;rowH=Math.max(rowH,r.h);if((i+1)%cols===0){cx=0.5;cy+=rowH+0.3;rowH=0;}});
+  draw1();
+}
+function mxy1(e){const r=c1.getBoundingClientRect();return{x:(e.clientX-r.left)/SC,y:(e.clientY-r.top)/SC};}
+function zoneAt(x,y){for(let i=zones.length-1;i>=0;i--){const z=zones[i];if(x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h)return z;}return null;}
+c1.addEventListener('mousedown',e=>{if(mode1!=='move')return;const p=mxy1(e);const z=zoneAt(p.x,p.y);if(z){dragZ=z;dZox=p.x-z.x;dZoy=p.y-z.y;c1.style.cursor='grabbing';}});
+c1.addEventListener('mousemove',e=>{if(!dragZ)return;const p=mxy1(e);dragZ.x=Math.max(0,Math.round((p.x-dZox)*10)/10);dragZ.y=Math.max(0,Math.round((p.y-dZoy)*10)/10);draw1();});
+c1.addEventListener('mouseup',()=>{dragZ=null;c1.style.cursor=mode1==='move'?'grab':'default';});
+c1.addEventListener('click',e=>{
+  if(mode1==='sel'||mode1==='add'){const p=mxy1(e);const z=zoneAt(p.x,p.y);selZ=z||null;if(z)showProp1(z);else document.getElementById('prop1').classList.remove('visible');draw1();}
+});
+c1.addEventListener('dblclick',e=>{const p=mxy1(e);const z=zoneAt(p.x,p.y);if(z){selZ=z;showProp1(z);setMode1('sel');draw1();}});
+function showProp1(z){
+  const box=document.getElementById('prop1');box.classList.add('visible');
+  document.getElementById('p1-name').value=z.name;
+  document.getElementById('p1-w').value=z.w;
+  document.getElementById('p1-h').value=z.h;
+}
+function updateProp1(){
+  if(!selZ)return;
+  selZ.name=document.getElementById('p1-name').value;
+  selZ.w=Math.round(parseFloat(document.getElementById('p1-w').value)*10)/10||selZ.w;
+  selZ.h=Math.round(parseFloat(document.getElementById('p1-h').value)*10)/10||selZ.h;
+  updateStats1();draw1();
+}
+function deleteZone(){if(!selZ)return;zones=zones.filter(z=>z!==selZ);selZ=null;document.getElementById('prop1').classList.remove('visible');updateStats1();draw1();}
+function clearAll1(){zones=[];selZ=null;document.getElementById('prop1').classList.remove('visible');updateStats1();draw1();}
+function updateStats1(){
+  document.getElementById('s1-rooms').textContent=zones.length;
+  const tot=zones.reduce((s,z)=>s+z.w*z.h,0);
+  const liv=zones.filter(z=>z.living).reduce((s,z)=>s+z.w*z.h,0);
+  const wet=zones.filter(z=>z.wet).reduce((s,z)=>s+z.w*z.h,0);
+  document.getElementById('s1-total').textContent=tot.toFixed(1);
+  document.getElementById('s1-living').textContent=liv.toFixed(1);
+  document.getElementById('s1-wet').textContent=wet.toFixed(1);
+}
+function draw1(){
+  const W=c1.width,H=c1.height;
+  x1c.clearRect(0,0,W,H);x1c.fillStyle='#F0EFE9';x1c.fillRect(0,0,W,H);
+  x1c.strokeStyle='rgba(90,88,80,0.1)';x1c.lineWidth=0.5;
+  for(let p=0;p<W;p+=SC){x1c.beginPath();x1c.moveTo(p,0);x1c.lineTo(p,H);x1c.stroke();}
+  for(let p=0;p<H;p+=SC){x1c.beginPath();x1c.moveTo(0,p);x1c.lineTo(W,p);x1c.stroke();}
+  zones.forEach(z=>{
+    const px=z.x*SC,py=z.y*SC,pw=z.w*SC,ph=z.h*SC;const isSel=z===selZ;
+    if(isSel){x1c.strokeStyle=z.color;x1c.lineWidth=2.5;x1c.beginPath();x1c.roundRect(px-2,py-2,pw+4,ph+4,6);x1c.stroke();}
+    x1c.fillStyle=z.fill;x1c.strokeStyle=z.color+'99';x1c.lineWidth=1.5;
+    x1c.beginPath();x1c.roundRect(px,py,pw,ph,4);x1c.fill();x1c.stroke();
+    const fs=Math.min(13,pw/z.name.length*1.3,ph*0.2);
+    x1c.fillStyle=z.color;x1c.font=`600 ${Math.max(9,fs)}px Manrope,sans-serif`;
+    x1c.textAlign='center';x1c.textBaseline='middle';
+    x1c.fillText(z.name.length>16?z.name.slice(0,14)+'…':z.name,px+pw/2,py+ph/2-8);
+    x1c.font=`500 ${Math.max(8,fs*0.8)}px JetBrains Mono,monospace`;
+    x1c.fillText(z.w.toFixed(1)+'×'+z.h.toFixed(1)+' м',px+pw/2,py+ph/2+7);
+    x1c.font=`400 ${Math.max(8,fs*0.72)}px Manrope,sans-serif`;x1c.fillStyle=z.color+'99';
+    x1c.fillText((z.w*z.h).toFixed(1)+' м²',px+pw/2,py+ph/2+20);
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// MODULE 2 — ELECTRICAL
+// ════════════════════════════════════════════════════════
+const EL_DEFS={
+  socket:   {label:'Розетка',    sym:'Р', stroke:'#1A3A9E',fill:'#EEF2FD',watts:0,  layer:'power'},
+  socket2:  {label:'Розетка 2×', sym:'2Р',stroke:'#1A3A9E',fill:'#D6E4FA',watts:0,  layer:'power'},
+  switch:   {label:'Выключатель',sym:'В', stroke:'#7A4200',fill:'#FDF3E7',watts:0,  layer:'power'},
+  switch2:  {label:'2-кл. выкл.',sym:'ВВ',stroke:'#7A4200',fill:'#FAE8CC',watts:0,  layer:'power'},
+  floor:    {label:'Тёплый пол', sym:'ТП',stroke:'#1A7A4A',fill:'#EBF7F1',watts:150,layer:'floor'},
+  panel:    {label:'Щиток',      sym:'Щ', stroke:'#8B0000',fill:'#FDF0EE',watts:0,  layer:'power'},
+  ceiling:  {label:'Люстра',     sym:'L', stroke:'#534AB7',fill:'#F0EEF9',watts:60, layer:'light'},
+  spot:     {label:'Спот',       sym:'S', stroke:'#534AB7',fill:'#F0EEF9',watts:10, layer:'light'},
+  bra:      {label:'Бра',        sym:'Б', stroke:'#534AB7',fill:'#F0EEF9',watts:25, layer:'light'},
+  strip:    {label:'Лента',      sym:'∼', stroke:'#534AB7',fill:'#F0EEF9',watts:20, layer:'light'},
+  tv:       {label:'TV',         sym:'TV',stroke:'#1A3A9E',fill:'#EEF2FD',watts:0,  layer:'weak'},
+  net:      {label:'Интернет',   sym:'LAN',stroke:'#1A3A9E',fill:'#EEF2FD',watts:0, layer:'weak'},
+  sensor:   {label:'Датчик',     sym:'DS',stroke:'#1A7A4A',fill:'#EBF7F1',watts:0,  layer:'weak'},
+  thermo:   {label:'Термостат',  sym:'T°',stroke:'#1A7A4A',fill:'#EBF7F1',watts:0,  layer:'weak'},
+};
+const WIRE_COL={power:'#C0392B',light:'#D4860A',weak:'#2D5BE3',floor:'#1A7A4A'};
+let elItems=[], elWires=[], selEl=null, mode2='place', activeEl='socket';
+let layers2={power:true,light:true,weak:true,floor:true};
+let wireStart2=null, dragEl2=null, dEl2ox=0, dEl2oy=0;
+const c2=document.getElementById('c2'), x2c=c2.getContext('2d');
+
+function resize2(){const r=document.getElementById('cw2').getBoundingClientRect();c2.width=r.width||500;c2.height=r.height||500;draw2();}
+function setMode2(m){mode2=m;['place','move','wire','del'].forEach(k=>{const b=document.getElementById('m2-'+k);if(b)b.classList.toggle('on',k===m);});wireStart2=null;c2.style.cursor=m==='move'?'grab':'crosshair';draw2();}
+function toggleLayer2(l){layers2[l]=!layers2[l];document.getElementById('l2-'+l)?.classList.toggle('on',layers2[l]);draw2();}
+function selElType(k){activeEl=k;document.querySelectorAll('[id^="eb-"]').forEach(b=>b.classList.remove('on'));document.getElementById('eb-'+k)?.classList.add('on');}
+function snap2(v){return Math.round(v/12.5)*12.5;}
+function mxy2(e){const r=c2.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+function elAt(x,y){for(let i=elItems.length-1;i>=0;i--){if(Math.hypot(x-elItems[i].x,y-elItems[i].y)<14)return elItems[i];}return null;}
+c2.addEventListener('mousedown',e=>{if(mode2!=='move')return;const p=mxy2(e);const h=elAt(p.x,p.y);if(h){dragEl2=h;dEl2ox=p.x-h.x;dEl2oy=p.y-h.y;c2.style.cursor='grabbing';}});
+c2.addEventListener('mousemove',e=>{if(!dragEl2)return;const p=mxy2(e);dragEl2.x=snap2(p.x-dEl2ox);dragEl2.y=snap2(p.y-dEl2oy);draw2();});
+c2.addEventListener('mouseup',()=>{dragEl2=null;c2.style.cursor=mode2==='move'?'grab':'crosshair';});
+c2.addEventListener('click',e=>{
+  const p=mxy2(e);
+  if(mode2==='place'){
+    const d=EL_DEFS[activeEl];
+    elItems.push({id:Date.now(),type:activeEl,x:snap2(p.x),y:snap2(p.y),group:'Гр.'+(Math.ceil(elItems.length/4)+1),watts:d.watts,note:'',layer:d.layer});
+    updateStats2();draw2();return;
+  }
+  if(mode2==='wire'){
+    const d=EL_DEFS[activeEl];const layer=d?d.layer:'power';
+    if(!wireStart2){wireStart2={x:snap2(p.x),y:snap2(p.y),layer};}
+    else{elWires.push({x1:wireStart2.x,y1:wireStart2.y,x2:snap2(p.x),y2:snap2(p.y),layer:wireStart2.layer});wireStart2={x:snap2(p.x),y:snap2(p.y),layer};updateStats2();draw2();}
+    return;
+  }
+  if(mode2==='del'){const h=elAt(p.x,p.y);if(h){elItems=elItems.filter(i=>i!==h);selEl=null;document.getElementById('prop2').classList.remove('visible');updateStats2();draw2();}return;}
+  const h=elAt(p.x,p.y);selEl=h||null;
+  if(h){document.getElementById('prop2').classList.add('visible');document.getElementById('p2-group').value=h.group||'';document.getElementById('p2-watts').value=h.watts||0;document.getElementById('p2-note').value=h.note||'';}
+  else document.getElementById('prop2').classList.remove('visible');
+  draw2();
+});
+function updateProp2(){
+  if(!selEl)return;
+  selEl.group=document.getElementById('p2-group').value;
+  selEl.watts=parseInt(document.getElementById('p2-watts').value)||0;
+  selEl.note=document.getElementById('p2-note').value;
+  updateStats2();draw2();
+}
+function deleteEl2(){if(!selEl)return;elItems=elItems.filter(i=>i!==selEl);selEl=null;document.getElementById('prop2').classList.remove('visible');updateStats2();draw2();}
+function clearAll2(){elItems=[];elWires=[];selEl=null;wireStart2=null;document.getElementById('prop2').classList.remove('visible');updateStats2();draw2();}
+function updateStats2(){
+  document.getElementById('s2-sockets').textContent=elItems.filter(i=>i.type==='socket'||i.type==='socket2').length;
+  document.getElementById('s2-lights').textContent=elItems.filter(i=>['ceiling','spot','bra','strip'].includes(i.type)).length;
+  document.getElementById('s2-watts').textContent=elItems.reduce((s,i)=>s+(i.watts||0),0);
+  document.getElementById('s2-groups').textContent=[...new Set(elItems.map(i=>i.group).filter(Boolean))].length;
+  const cable=elWires.reduce((s,w)=>s+Math.hypot(w.x2-w.x1,w.y2-w.y1),0);
+  document.getElementById('s2-cable').textContent=(cable/SC*1.5).toFixed(1);
+}
+function draw2(){
+  const W=c2.width,H=c2.height;
+  x2c.clearRect(0,0,W,H);x2c.fillStyle='#F0EFE9';x2c.fillRect(0,0,W,H);
+  x2c.strokeStyle='rgba(90,88,80,0.1)';x2c.lineWidth=0.5;
+  for(let p=0;p<W;p+=25){x2c.beginPath();x2c.moveTo(p,0);x2c.lineTo(p,H);x2c.stroke();}
+  for(let p=0;p<H;p+=25){x2c.beginPath();x2c.moveTo(0,p);x2c.lineTo(W,p);x2c.stroke();}
+  x2c.strokeStyle='rgba(90,88,80,0.18)';
+  for(let p=0;p<W;p+=SC){x2c.beginPath();x2c.moveTo(p,0);x2c.lineTo(p,H);x2c.stroke();}
+  for(let p=0;p<H;p+=SC){x2c.beginPath();x2c.moveTo(0,p);x2c.lineTo(W,p);x2c.stroke();}
+  elWires.forEach(w=>{
+    if(!layers2[w.layer])return;
+    x2c.strokeStyle=WIRE_COL[w.layer]||'#999';x2c.lineWidth=w.layer==='power'?2:1.5;
+    x2c.setLineDash(w.layer==='light'?[6,3]:w.layer==='weak'?[3,3]:w.layer==='floor'?[8,3]:[]);
+    x2c.beginPath();x2c.moveTo(w.x1,w.y1);x2c.lineTo(w.x2,w.y2);x2c.stroke();x2c.setLineDash([]);
+  });
+  elItems.forEach(it=>{
+    if(!layers2[it.layer])return;
+    const d=EL_DEFS[it.type];const R=13;const isSel=it===selEl;
+    if(isSel){x2c.strokeStyle=d.stroke;x2c.lineWidth=2;x2c.beginPath();x2c.arc(it.x,it.y,R+4,0,Math.PI*2);x2c.stroke();}
+    x2c.fillStyle=d.fill;x2c.strokeStyle=d.stroke;x2c.lineWidth=1.5;
+    x2c.beginPath();
+    if(it.type==='panel'||it.type==='strip')x2c.rect(it.x-R,it.y-R,R*2,R*2);
+    else x2c.arc(it.x,it.y,R,0,Math.PI*2);
+    x2c.fill();x2c.stroke();
+    x2c.fillStyle=d.stroke;x2c.font=`600 ${d.sym.length>2?7:9}px JetBrains Mono,monospace`;
+    x2c.textAlign='center';x2c.textBaseline='middle';x2c.fillText(d.sym,it.x,it.y);
+    if(it.group){x2c.fillStyle='rgba(90,88,80,0.6)';x2c.font='8px Manrope,sans-serif';x2c.fillText(it.group,it.x,it.y+R+9);}
+  });
+  if(wireStart2){x2c.fillStyle='#D4860A';x2c.beginPath();x2c.arc(wireStart2.x,wireStart2.y,5,0,Math.PI*2);x2c.fill();}
+}
+
+// ════════════════════════════════════════════════════════
+// GLOBAL EXPORT
+// ════════════════════════════════════════════════════════
+function exportAll(){
+  const activeIdx=[...document.querySelectorAll('.tab')].findIndex(t=>t.classList.contains('active'));
+  const canvases=[c0,c1,c2];const canvas=canvases[activeIdx];
+  const link=document.createElement('a');link.download='plan-module-'+(activeIdx+1)+'.png';
+  link.href=canvas.toDataURL('image/png');link.click();
+}
+
+function exportSpec(){
+  let txt='═══ СПЕЦИФИКАЦИЯ ПРОЕКТА ═══\n\n';
+  txt+='── ЧЕРНОВОЙ ПЛАН ──\n';
+  txt+=`Стен: ${walls.length} | Проёмов: ${openings0.length} | Периметр: ${walls.reduce((s,w)=>s+wlen(w),0).toFixed(1)} м\n`;
+  const bearing=walls.filter(w=>w.type!=='partition');
+  txt+=`Несущих стен: ${bearing.length} (${bearing.reduce((s,w)=>s+wlen(w),0).toFixed(1)} м)\n`;
+  txt+=`Перегородок: ${walls.filter(w=>w.type==='partition').length}\n`;
+  txt+=`Дверей: ${openings0.filter(o=>!['window','balcony'].includes(o.type)).length} | Окон: ${openings0.filter(o=>['window','balcony'].includes(o.type)).length}\n\n`;
+  txt+='── ЗОНИРОВАНИЕ ──\n';
+  zones.forEach(z=>{txt+=`${z.name}: ${z.w.toFixed(1)}×${z.h.toFixed(1)} = ${(z.w*z.h).toFixed(1)} м²\n`;});
+  txt+=`Общая: ${zones.reduce((s,z)=>s+z.w*z.h,0).toFixed(1)} м² | Жилая: ${zones.filter(z=>z.living).reduce((s,z)=>s+z.w*z.h,0).toFixed(1)} м²\n\n`;
+  txt+='── ЭЛЕКТРИКА ──\n';
+  Object.entries(EL_DEFS).forEach(([k,d])=>{const n=elItems.filter(i=>i.type===k).length;if(n)txt+=`${d.label}: ${n} шт.\n`;});
+  txt+=`Кабель: ~${(elWires.reduce((s,w)=>s+Math.hypot(w.x2-w.x1,w.y2-w.y1),0)/SC*1.5).toFixed(1)} м\n`;
+  txt+=`Нагрузка: ${elItems.reduce((s,i)=>s+(i.watts||0),0)} Вт\n`;
+  const groups=[...new Set(elItems.map(i=>i.group).filter(Boolean))];
+  txt+=`Групп автоматов: ${groups.length}\n`;
+  alert('Спецификация скопирована в буфер обмена');
+  navigator.clipboard.writeText(txt).catch(()=>{});
+}
+
+// ════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════
+buildRoomTypeList();
+resize0();
+window.addEventListener('resize',()=>{resize0();resize1();resize2();});
+</script>
+</body>
+</html>
